@@ -10,11 +10,19 @@ fi
 echo "18e8dd7db06c9d6fb590c7877e1714b79b709f17d1d138bd65e4910cc82391bc  vendor/create-dmg.tar.gz" | shasum -a 256 -c -
 tar xf vendor/create-dmg.tar.gz -C out/dmg-tool --strip-components 1
 ditto -c -k --keepParent --sequesterRsrc 'out/image/取菜篮.app' "$pkg.zip"
-# makehybrid may stamp Finder metadata on Mach-O helpers. Put only the
-# license notice in the hybrid base. Add the signed bundle directly to HFS+.
-mkdir -p out/volume
-cp evidence/THIRD_PARTY_NOTICES.txt out/volume/
+# makehybrid can add FinderInfo to executable files. Clear these volume-only
+# attributes before compression, then verify the entire app on the writable HFS+ volume.
+python3 - <<'PY'
+from pathlib import Path
+p=Path('out/dmg-tool/create-dmg')
+s=p.read_text()
+needle='# Make the top window open itself on mount:'
+assert s.count(needle)==1
+p.write_text(s.replace(needle,'''xattr -cr "$MOUNT_DIR/取菜篮.app"
+codesign --verify --deep --strict "$MOUNT_DIR/取菜篮.app"
+'''+needle))
+PY
 bash out/dmg-tool/create-dmg --sandbox-safe --skip-jenkins --volname 取菜篮 --volicon build/basket.icns \
-  --add-folder 取菜篮.app "$PWD/out/image/取菜篮.app" 120 150 --app-drop-link 430 150 "$pkg.dmg" out/volume
+  --app-drop-link 430 150 "$pkg.dmg" out/image
 hdiutil verify "$pkg.dmg"
 
