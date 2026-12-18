@@ -28,13 +28,15 @@ const m = {
   files,
 }
 const signal = new AbortController().signal
+const rssFingerprint=process.resourceUsage().maxRSS
 await pack(result, m, [source, tail], signal, () => {})
+const rssPack=process.resourceUsage().maxRSS
 assert.deepEqual(await inspect(result, signal), m)
 console.log(
   JSON.stringify({
     payloadBytes: m.oxum.bytes,
     zipBytes: fs.statSync(result).size,
     maxRSSKiB: process.resourceUsage().maxRSS,
-    heapLimitMiB: 128,
+    rssFingerprint, rssPack, heapLimitMiB: 128,
   }),
 )

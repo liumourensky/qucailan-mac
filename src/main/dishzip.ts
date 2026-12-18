@@ -25,12 +25,46 @@ export function relative(name: string) {
 }
 export const digest = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
 export type Meter = (n: number) => void
+// Consumers finish processing a block before advancing. Never retain the shared slab.
+async function* blocks(file: string, signal?: AbortSignal, offset = 0, length?: number) {
+  const input = await io.open(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0))
+  try {
+    const stat = await input.stat()
+    guard(stat.isFile())
+    let left = length ?? stat.size
+    guard(Number.isSafeInteger(offset + left) && offset >= 0 && left >= 0 && offset + left <= stat.size)
+    const slab = Buffer.allocUnsafe(Math.min(1024 * 1024, left))
+    while (left > 0) {
+      signal?.throwIfAborted()
+      const {bytesRead} = await input.read(slab,0,Math.min(left,slab.length),offset)
+      guard(bytesRead > 0, '文件在读取时被截断')
+      left -= bytesRead
+      offset += bytesRead
+      yield slab.subarray(0,bytesRead)
+    }
+    if (length === undefined) guard((await input.stat()).size === stat.size,'读取时文件大小改变')
+  } finally { await input.close() }
+}
+async function memberStart(file:string, entry:yauzl.Entry){
+  const pos=entry.relativeOffsetOfLocalHeader
+  const handle=await io.open(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0))
+  try {
+    const header=Buffer.alloc(30)
+    guard(Number.isSafeInteger(pos)&&pos>=0&&(await handle.read(header,0,30,pos)).bytesRead===30)
+    guard(header.readUInt32LE(0)===0x04034b50 && header.readUInt16LE(8)===0 && header.readUInt16LE(6)===entry.generalPurposeBitFlag)
+    const n=header.readUInt16LE(26),extra=header.readUInt16LE(28)
+    const name=Buffer.alloc(n)
+    guard((await handle.read(name,0,n,pos+30)).bytesRead===n&&name.equals(Buffer.from(entry.fileName)))
+    guard(entry.compressedSize===entry.uncompressedSize)
+    return pos+30+n+extra
+  } finally {await handle.close()}
+}
 export async function fingerprint(file: string, signal?: AbortSignal, meter?: Meter) {
   const st = await io.lstat(file)
   guard(st.isFile() && !st.isSymbolicLink() && st.size > 0, '素材缺失、为空或为链接')
   const h = createHash('sha256')
   let bytes = 0
-  for await (const b of fs.createReadStream(file, { signal, highWaterMark: 256 * 1024 })) {
+  for await (const b of blocks(file,signal)) {
     h.update(b)
     bytes += b.length
     meter?.(b.length)
@@ -109,7 +143,7 @@ export async function pack(
       total = 0
     const hash = createHash('sha256')
     for await (const b of typeof data === 'string'
-      ? fs.createReadStream(data, { signal, highWaterMark: 256 * 1024 })
+      ? blocks(data,signal)
       : [data]) {
       crc = crc32(b, crc)
       total += b.length
@@ -231,9 +265,8 @@ export async function inspect(
           ? Number.isSafeInteger(part.bytes) && part.bytes > 0 && part.bytes === x.uncompressedSize
           : x.uncompressedSize <= 8 * 1024 ** 2,
       )
-      const reader = await new Promise<NodeJS.ReadableStream>((ok, no) =>
-        z.openReadStream(x, (e, v) => (e ? no(e) : ok(v!))),
-      )
+      const start=await memberStart(file,x)
+      const reader=blocks(file,signal,start,x.uncompressedSize)
       const hash = createHash('sha256'),
         chunks: Buffer[] = []
       let crc = 0,
