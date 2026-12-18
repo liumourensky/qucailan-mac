@@ -10,6 +10,13 @@ src=$(mktemp -d)
 prefix="$src/install"
 bin="$root/resources/bin"
 mkdir -p "$cache" "$bin" "$prefix/lib/pkgconfig" "$root/evidence"
+key=$(shasum -a 256 scripts/media.sh scripts/relocate.py | shasum -a 256 | cut -d' ' -f1)
+bundle="$cache/native-$cpu-$key"
+if [[ -f "$bundle/manifest" ]] && (cd "$bundle" && shasum -a 256 -c manifest); then
+  ditto "$bundle/bin" "$bin"
+  bash scripts/native-audit.sh "$bin"
+  exit 0
+fi
 fetch() {
   if [[ ! -f "$cache/$1" ]]; then
     [[ "${OFFLINE:-0}" != 1 ]]
@@ -42,6 +49,9 @@ cp "$prefix/bin/ffmpeg" "$prefix/bin/ffprobe" "$bin"
 cp -P "$prefix"/lib/*.dylib "$bin/"
 cd "$root"
 python3 scripts/relocate.py "$bin"
+mkdir -p "$bundle"
+ditto "$bin" "$bundle/bin"
+(cd "$bundle" && shasum -a 256 bin/* > manifest)
 "$bin/ffmpeg" -buildconf > evidence/config.txt 2>&1
 "$bin/ffmpeg" -encoders > evidence/encoders.txt 2>&1
 grep -q h264_videotoolbox evidence/encoders.txt

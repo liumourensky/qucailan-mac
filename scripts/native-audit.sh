@@ -13,7 +13,7 @@ grep -qi 'lesser general public license' evidence/ffmpeg-license.txt
 : > evidence/otool.txt
 while IFS= read -r -d '' f; do
   if file -b "$f" | grep -q 'Mach-O'; then
-    lipo -verify_arch "$(uname -m)" "$f"
+    lipo "$f" -verify_arch "$(uname -m)"
     otool -L "$f" >> evidence/otool.txt
     otool -l "$f" | awk '/cmd LC_RPATH/{a=1}a && /path /{print;a=0}' >> evidence/otool.txt
   fi

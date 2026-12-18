@@ -32,12 +32,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: modelcache
         with:
           path: vendor
           key: qcl-arm64-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
       - name: 01 Static, privacy, licenses and native audit
         run: bash scripts/round.sh 01
+      - uses: actions/cache/save@v4
+        if: always() && steps.modelcache.outputs.cache-hit != 'true' && hashFiles('vendor/native-*/manifest') != ''
+        with:
+          path: vendor
+          key: ${{ steps.modelcache.outputs.cache-primary-key }}
       - name: 02 NFC and input limits
         run: bash scripts/round.sh 02
       - name: 03 SQLite transactions and compensation
