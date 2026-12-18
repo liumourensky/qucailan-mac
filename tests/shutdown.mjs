@@ -11,6 +11,7 @@ import {fixtures} from './media-fixture.mjs'
 const reports=[],root=fs.mkdtempSync(join(process.env.QA_ROOT,'退出-'))
 const proxy=()=>execFileSync('/usr/sbin/scutil',['--proxy'],{encoding:'utf8'})
 const initial=proxy()
+process.env.QA_LOCAL_HTTP='1'
 const children=pid=>{
  const all=execFileSync('/bin/ps',['-axo','pid=,ppid=,comm='],{encoding:'utf8'}).split('\n').map(x=>x.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean)
  const seen=new Map()
@@ -41,17 +42,25 @@ for(const mode of ['before-quit','SIGTERM','before-quit','SIGTERM']){
   assert.ok(plan.id,plan.error)
   const url='http://127.0.0.1:'+server.address().port+'/slow.mp4'
   await call('batch',{urls:[url],mode:'direct'})
-  for(let n=0;n<100&&!downloading;n++)await wait(50)
-  assert.ok(downloading,'download was not active')
+  let transfer
+  for(let n=0;n<140;n++){
+   transfer=(await call('init')).jobs.find(j=>j.engine==='direct')
+   if(transfer?.done>0 || transfer?.state==='失败')break
+   await wait(50)
+  }
+  console.log('Transfer',mode,downloading,transfer?.state,transfer?.done,transfer?.error)
+  assert.ok(downloading && transfer?.state==='下载中' && transfer.done>0 && transfer.total>transfer.done,'download was not active')
   const media=job('media',{id:v,media:{mode:'mp4',regions:[{a:0,b:530}],volume:1,rate:1,fade:0}}).catch(()=>{})
   let active
   for(let n=0;n<100;n++){active=children(proc.pid);if([...active.values()].includes('ffmpeg'))break;await wait(40)}
+  console.log('Live children',Array.from(active.values()))
   assert.ok([...active.values()].includes('ffmpeg'))
   assert.ok([...active.values()].includes('取菜篮'))
   const pending=call('delivery',{op:'submit',id:plan.id,confirm:true}).catch(()=>{})
   const lock=join(home,'送菜包','.skdish-lock')
   for(let n=0;n<400&&!fs.existsSync(lock);n++)await wait(2)
-  assert.ok(fs.existsSync(lock))
+  assert.ok(fs.existsSync(lock),'delivery lock missing')
+  console.log('Closing during delivery',mode)
   const end=once(proc,'exit')
   if(mode==='before-quit')await app.evaluate(({app})=>{setTimeout(()=>app.quit(),10)})
   app.detach();if(mode==='SIGTERM')proc.kill('SIGTERM')
@@ -68,7 +77,8 @@ for(const mode of ['before-quit','SIGTERM','before-quit','SIGTERM']){
   assert.ok(!fs.readdirSync(join(home,'送菜包')).some(x=>x.startsWith('.')))
   assert.ok(!fs.existsSync(join(home,'basket.sqlite-wal')))
   assert.equal(proxy(),initial)
-  reports.push({mode,exit:proc.exitCode,children:active.size,residual:residual.length,ports:0,proxyUnchanged:true})
+  reports.push({mode,exit:proc.exitCode,children:active.size,downloadBytes:transfer.done,deliveryLocked:true,residual:residual.length,ports:0,proxyUnchanged:true})
+  fs.writeFileSync(join(process.env.QCX_SHOTS,'shutdown.json'),JSON.stringify(reports,null,2))
  }finally{
   server.closeAllConnections();server.close()
   if(proc.exitCode===null&&!proc.signalCode)await app.close()

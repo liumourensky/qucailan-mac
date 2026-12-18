@@ -19,7 +19,7 @@ export async function launchPortable(exe, home) {
   const proc = spawn(
     exe,
     [
-      ...(offline ? ['--host-resolver-rules=MAP * ~NOTFOUND'] : []),
+      ...(offline ? ['--host-resolver-rules=MAP * ~NOTFOUND' + (env.QA_LOCAL_HTTP === '1' ? ', EXCLUDE 127.0.0.1' : '')] : []),
       '--inspect=127.0.0.1:0',
       '--remote-debugging-port=0',
       '--remote-debugging-address=127.0.0.1',
