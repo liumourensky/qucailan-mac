@@ -100,7 +100,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: nativecache
         with:
           path: vendor
           key: qcl-${{ matrix.arch }}-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
@@ -113,6 +114,11 @@ jobs:
         run: |
           test "$(node -p process.arch)" = "${{ matrix.arch }}"
           bash scripts/round.sh 12
+      - uses: actions/cache/save@v4
+        if: always() && matrix.arch == 'x64' && steps.nativecache.outputs.cache-hit != 'true' && hashFiles('vendor/native-*/manifest') != ''
+        with:
+          path: vendor
+          key: ${{ steps.nativecache.outputs.cache-primary-key }}
       - name: 12 Mounted regression
         run: bash scripts/round.sh cross
       - uses: actions/upload-artifact@v4

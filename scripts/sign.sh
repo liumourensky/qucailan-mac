@@ -2,6 +2,7 @@
 set -euo pipefail
 app=$1
 sign() {
+  echo "Signing ${!#}"
   codesign --force --timestamp=none --options runtime --sign - "$@"
 }
 while IFS= read -r -d '' part; do
@@ -10,6 +11,10 @@ while IFS= read -r -d '' part; do
       *.app|*.xpc) sign --entitlements build/entitlements.mac.inherit.plist "$part";;
       *.framework) sign "$part";;
     esac
+  elif [[ "$part" == */Contents/MacOS/* ]]; then
+    # Signing a CFBundleExecutable also seals its enclosing bundle.
+    # Let the bundle pass sign these only after all nested code is sealed.
+    continue
   elif file -b "$part" | grep -q 'Mach-O'; then
     sign "$part"
   fi
