@@ -322,11 +322,15 @@ try {
   await shot('timeline')
   await click('生成成品')
   const merged = (await ready('_拼接.mp4'))[0]
+  const sequence = await ui.locator('.sequence button').allTextContents()
+  const joined = merged && probe(file(merged))
+  fs.writeFileSync(path.join(out, 'joined.json'), JSON.stringify({sequence,joined},null,2))
+  console.log({sequence, duration:joined?.format?.duration})
   check(
     '删中段重排后导出约 4 秒',
-    (await ui.locator('.sequence button').count()) === 2 &&
-      !!merged &&
-      Math.abs(+probe(file(merged)).format.duration - 4) < 0.2,
+    sequence.length === 2 &&
+      !!joined && joined.streams.some(s=>s.codec_name==='h264') && joined.streams.some(s=>s.codec_name==='aac') &&
+      Math.abs(+joined.format.duration - 4) < 0.2,
   )
   await shot('video')
   const vid = find('折射演示.mp4')

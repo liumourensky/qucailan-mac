@@ -75,9 +75,13 @@ export function MediaDesk({ item, items, stack, apply, job, notify }: Desk) {
     if (!Number.isFinite(a + b) || a < 0 || b - a < 0.03 || b > d + 0.01) return
     edit({ regions: m.regions.map((s, n) => (n === i ? { a, b } : s)) })
   }
+  // Keep the edit cursor independent of a paused decoder's keyframe timestamps.
+  const pinned = useRef(false)
   const move = (t: number) => {
-    if (ref.current) ref.current.currentTime = t
+    const el = ref.current
+    pinned.current = true
     seek(t)
+    if (el && el.readyState > 0) el.currentTime = t
   }
   const pos = (e: React.PointerEvent) => {
     const b = e.currentTarget.getBoundingClientRect()
@@ -86,9 +90,12 @@ export function MediaDesk({ item, items, stack, apply, job, notify }: Desk) {
   const props = {
     src: 'qcx://local/' + item.id,
     controls: true,
+    onPlay: () => { pinned.current = false },
+    onPointerDown: () => { pinned.current = false },
+    onKeyDown: () => { pinned.current = false },
     onTimeUpdate: () => {
       const el = ref.current
-      if (!el) return
+      if (!el || (el.paused && pinned.current)) return
       if (end.current && el.currentTime >= end.current) {
         el.pause()
         el.currentTime = end.current
