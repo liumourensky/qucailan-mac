@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+test "$1" = origin && test "$2" = https://github.com/liumourensky/qucailan-mac-ci.git || exit 1
+while read -r ref sha dest old; do
+  test "$ref" = refs/heads/main && test "$dest" = refs/heads/main || exit 1
+  node scripts/privacy.mjs "$sha"
+done

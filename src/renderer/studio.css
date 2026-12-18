@@ -1,0 +1,290 @@
+.dialog.studioMode,
+.dialog.assist {
+  width: min(1240px, 95vw);
+  height: min(850px, 93vh);
+  max-height: 94vh;
+  overflow: hidden;
+  padding: 16px 20px;
+  gap: 10px;
+}
+.dialog.connectionsMode {
+  width: 640px;
+}
+.studio,
+.editBody:not([hidden]),
+.assist:not(.dialog),
+.inspector,
+.connections,
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+.studio,
+.editBody,
+.editGrid,
+.assist:not(.dialog),
+.assist .duo {
+  flex: 1;
+}
+.studio .flexline,
+.connections .flexline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.studio .flexline i,
+.connections .flexline i {
+  flex: 1;
+}
+.studioBar {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.studioBar button {
+  flex-shrink: 0;
+}
+.editGrid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 18px;
+}
+.stage {
+  position: relative;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 18px;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.stage small,
+.output small,
+.connections small,
+.assist small {
+  color: var(--sub);
+}
+.photoBoard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-height: calc(100% - 36px);
+  max-width: 100%;
+  min-height: 0;
+}
+.photoBoard canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: calc(min(850px, 93vh) - 285px);
+  max-width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 4px 18px #20373f1a;
+}
+.photoBoard .mark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.inspector,
+.connections {
+  overflow: auto;
+  padding: 2px 6px 6px 0;
+}
+.inspector > * {
+  flex-shrink: 0;
+}
+.inspector h3,
+.connections strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.inspector h3:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.choices,
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.choices button,
+.segments button,
+.studio select,
+.connections select {
+  background: var(--rail);
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 10px;
+}
+.studio .picked,
+.connections .picked,
+.studio button.picked:hover {
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-weight: 600;
+}
+.studio .swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.studio .swatch.chosen {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.studio input[type='color'] {
+  width: 32px;
+  height: 28px;
+}
+.studio input[type='range'] {
+  display: block;
+  width: 100%;
+  accent-color: var(--solid);
+}
+.studio textarea,
+.connections textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 14px;
+  background: var(--panel);
+  border-radius: 10px;
+  resize: vertical;
+  line-height: 1.8;
+  user-select: text;
+  min-height: 85px;
+}
+.docStage textarea,
+.assist textarea {
+  flex: 1;
+  height: 100%;
+  resize: none;
+}
+.studio .output {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  height: 45px;
+}
+.studio .primary {
+  height: 39px;
+}
+.studio label,
+.connections label {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.connections .scope,
+.segments {
+  max-height: 132px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.connections .scope label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.segments button {
+  margin-bottom: 4px;
+  width: 100%;
+}
+.mediaStage video {
+  background: #16252b;
+  max-height: calc(100% - 196px);
+  max-width: 100%;
+  border-radius: 8px;
+}
+.mediaStage audio,
+.mediaStage .flexline {
+  width: 100%;
+}
+.wave {
+  height: 85px;
+  flex-shrink: 0;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 5%);
+  color: var(--accent);
+  position: relative;
+  touch-action: none;
+  cursor: crosshair;
+}
+.wave svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.segment,
+.cursorLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-inline: 2px solid var(--accent);
+  background: #36a4871c;
+  padding: 4px;
+  color: var(--accent);
+  pointer-events: none;
+}
+.segment.current {
+  background: #50c7a857;
+}
+.cursorLine {
+  padding: 0;
+  background: #e65242;
+  width: 2px;
+  border: none;
+}
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 14px;
+  overflow: auto;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+}
+.pages button {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+}
+.pages button.selected {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.pages img {
+  object-fit: contain;
+  height: 165px;
+  width: 100%;
+}
+.pages small {
+  max-width: 100%;
+  font-size: 11px;
+}
+.studio .assist {
+  padding: 12px 0;
+}
+.connections > * {
+  flex-shrink: 0;
+}
+.dialog.basket {
+  width: min(860px, 90vw);
+}

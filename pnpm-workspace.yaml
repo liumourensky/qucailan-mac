@@ -1,0 +1,11 @@
+packages:
+  - '.'
+allowBuilds:
+  electron: false
+  onnxruntime-node: false
+  esbuild: true
+minimumReleaseAge: 0
+overrides:
+  "pdfjs-dist>@napi-rs/canvas": "-"
+  "pdfjs-dist>node-readable-to-web-readable-stream": "-"
+  "pako": "link:./src/zlib"

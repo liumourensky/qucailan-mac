@@ -1,0 +1,392 @@
+.dialog.basket:has(.dishBox),
+.dialog.dish {
+  width: min(1010px, 96vw);
+  max-height: 95vh;
+  overflow-x: hidden;
+}
+.dishBox,
+.dishGrid > section,
+.dplan,
+.dlog,
+.policyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.dline,
+.dcheck,
+.ditems label,
+.dreceipt {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.dishBox button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.dishBox svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.dishBox input[type='checkbox'] {
+  accent-color: var(--solid);
+}
+.dline i,
+.ditems span,
+.dreceipt > div,
+.dline progress {
+  flex: 1;
+  min-width: 0;
+}
+.dishGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.dishGrid > section,
+.dplan,
+.dreceipt,
+.dlog,
+.policyBox {
+  padding: 15px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+.dishGrid > section {
+  background: var(--bg);
+  gap: 10px;
+}
+.dishBox small,
+.dcheck,
+.dsmall {
+  color: var(--sub);
+  font-size: 12px;
+}
+.dishBox .field,
+.dishBox select {
+  background: var(--panel);
+  color: var(--ink);
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 7px;
+}
+.dialog .dishBox .dline input.field {
+  width: 0;
+  flex: 1;
+}
+.ditems,
+.dtable {
+  max-height: 141px;
+  overflow: auto;
+}
+.ditems label {
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ditems label:hover {
+  background: var(--hover);
+}
+.dchannels {
+  gap: 3px;
+  background: var(--panel);
+  padding: 4px;
+  border-radius: 9px;
+}
+.dchannels button {
+  padding: 8px 4px;
+  flex: 1;
+  font-size: 12px;
+}
+.dishBox .on,
+.dreceipt,
+.dworking {
+  background: var(--tint);
+  color: var(--accent);
+}
+.drecord {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 155px 120px 85px 80px;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 9px 3px;
+  align-items: center;
+}
+.planTable .drecord {
+  grid-template-columns: minmax(0, 1fr) 55px 116px 78px 76px;
+}
+.dishBox strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+.dishBox .warn,
+.dproblem {
+  color: var(--danger);
+}
+.dreceipt svg:first-child {
+  width: 27px;
+  height: 27px;
+}
+.dreceipt h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.dreceipt code,
+.dreceipt small {
+  display: block;
+  padding-top: 7px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.policyBox {
+  font-size: 12px;
+  background: var(--bg);
+  gap: 6px;
+}
+.policyBox strong {
+  color: var(--accent);
+}
+.dworking {
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.dishBox :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.dplan .dline b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.dplan .dline small,
+.dplan .dline strong {
+  flex-shrink: 0;
+}
+.dreceipt,
+.dlog,
+.dishGrid section {
+  overflow-wrap: anywhere;
+}
+.dishBox .dline select {
+  max-width: 100%;
+}
+.dishBox .dishGrid section > button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dishBox .recovery,
+.dishBox .dproblem {
+  border-radius: var(--radius-panel);
+  padding: 12px 15px;
+  overflow-wrap: anywhere;
+}
+.dishBox .recovery {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 22%, var(--line));
+  max-height: 195px;
+  overflow: auto;
+}
+.dishBox .recovery p {
+  margin: 4px 0;
+  color: inherit;
+  user-select: text;
+  line-height: 1.6;
+}
+.dishBox .recovery .dline {
+  margin-top: 9px;
+}
+.dishBox .dproblem {
+  background: var(--tint);
+  line-height: 1.6;
+}
+.dishBox .dreceipt {
+  color: var(--ok);
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 18%, var(--line));
+}
+.dreceipt code {
+  font-size: 12px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+}
+.dreceipt.skipped {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.drecord small,
+.drecord code {
+  font-variant-numeric: tabular-nums;
+}
+.drecord code {
+  color: var(--weak);
+  font-size: 12px;
+}
+.drecord b {
+  font-size: 12px;
+}
+.dishGrid h3 {
+  font-size: 14px;
+}
+.dchannels {
+  border: 1px solid var(--line);
+}
+.dchannels .on {
+  font-weight: 600;
+}
+.planTable .drecord {
+  grid-template-columns: minmax(0, 1fr) 55px 108px 88px 80px;
+}
+.dtable .drecord .cut {
+  user-select: text;
+}
+.ditems label.on {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ditems input[type='checkbox'] {
+  accent-color: var(--ok);
+}
+.dishBox .dline progress {
+  height: 8px;
+}
+
+.planTable .tableHead {
+  padding: 6px 9px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background: var(--rail);
+  color: var(--sub);
+  font-weight: 600;
+  font-size: 12px;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  padding-block: 6px;
+  z-index: 1;
+}
+.planTable .tableHead span:last-child {
+  text-align: center;
+}
+.dplan .dline > svg {
+  color: var(--ok);
+}
+.dplan .dline > strong {
+  background: var(--ok-soft);
+  color: var(--ok);
+  padding: 2px 9px;
+  font-size: 12px;
+  animation: none;
+}
+.dishBox .dtable {
+  max-height: clamp(110px, 22vh, 218px);
+  scrollbar-gutter: stable;
+}
+.dishBox .planTable .drecord {
+  padding-inline: 9px;
+}
+.dishBox .dtable .drecord:not(.tableHead) {
+  padding-block: 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.dishBox .dtable .drecord:not(.tableHead):hover,
+.dlog .drecord:hover {
+  background: var(--rail);
+}
+.dishBox .dtable .drecord strong[data-action] {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  border: none;
+  background: var(--fill);
+  color: var(--sub);
+}
+.dishBox .dtable .drecord strong[data-action='新增'] {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.dishBox .dtable .drecord strong:is([data-action='自动编号'], [data-action='整组编号']) {
+  background: var(--indigo-soft);
+  color: var(--indigo);
+}
+.dishBox .dtable .drecord strong[data-action='覆盖'] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.dishBox .dreceipt > svg {
+  width: 27px;
+  height: 27px;
+}
+.dishBox .dreceipt button svg {
+  width: 16px;
+  height: 16px;
+}
+.dishBox .dreceipt h2 {
+  overflow-wrap: anywhere;
+}
+.dlog .drecord {
+  padding: 6px;
+  border-radius: 4px;
+}
+.dlog .drecord b {
+  color: var(--sub);
+}
+.drecord code {
+  user-select: text;
+}
+.dishBox .ditems {
+  max-height: clamp(112px, 18vh, 174px);
+  scrollbar-gutter: stable;
+}
+.ditems label {
+  padding-block: 5px;
+}
+.inputPackage {
+  word-break: break-all;
+}
+.dishBox .dcheck:has(input:checked) {
+  font-weight: 600;
+  color: var(--warn);
+}
+@media (max-height: 730px) {
+  .dialog:has(.dishBox) {
+    padding-block: 12px;
+    gap: 7px;
+  }
+  .dishBox,
+  .dishGrid > section,
+  .dplan {
+    gap: 8px;
+  }
+  .dishGrid > section,
+  .dplan {
+    padding: 10px 13px;
+  }
+  .dishBox .ditems {
+    max-height: 97px;
+  }
+  .dishBox .dtable {
+    max-height: 100px;
+  }
+}
+
+.dishBox .dtable .drecord strong[data-action] {
+  padding: 2px 6px;
+  font-family: inherit;
+  line-height: 18px;
+}
+.dishBox .dtable .drecord {
+  height: 34px;
+}
+.dishBox .dtable .drecord code {
+  font-family: Consolas, monospace;
+}

@@ -1,0 +1,240 @@
+.dialog.studioMode {
+  width: min(1440px, 96vw);
+  height: min(920px, 95vh);
+}
+.editGrid {
+  grid-template-columns: minmax(0, 1fr) 298px;
+}
+.inspector {
+  gap: 9px;
+}
+.inspector small,
+.stage small {
+  font-size: 12px;
+  color: var(--sub);
+}
+.photoBoard {
+  display: block;
+  max-height: none;
+  flex-shrink: 1;
+}
+.photoBoard canvas {
+  max-height: calc(min(890px, 92vh) - 276px);
+  box-shadow: 0 5px 19px #1d334214;
+}
+.photoBoard .mark {
+  overflow: visible;
+}
+.mathPreview {
+  font-size: 18px;
+  padding: 0 8px;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 9px;
+  overflow: auto;
+}
+.inspector .blockList {
+  max-height: 106px;
+}
+.blockList button {
+  text-align: left;
+  display: block;
+}
+.studio .guide {
+  stroke: #08a292;
+  stroke-dasharray: 8 5;
+  stroke-width: 2;
+}
+.studio .hint {
+  font-size: 12px;
+  padding: 6px 12px;
+  background: var(--tint);
+  border-radius: 7px;
+  color: var(--accent);
+}
+.studio .smallControl {
+  width: 74px;
+  height: 32px;
+  padding: 4px 7px;
+}
+.studio .flexline button {
+  white-space: nowrap;
+}
+.studio .segment {
+  border-color: #0a8774;
+  background: #39bca42b;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-weight: 600;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #03958866;
+}
+.studio .segment.current {
+  background: #59dec655;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.studio .segment em {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  cursor: ew-resize;
+  width: 10px;
+  z-index: 2;
+  background: #008474cc;
+}
+.studio .segment em:first-child {
+  left: 0;
+}
+.studio .segment em:last-child {
+  right: 0;
+}
+.studio .segment b {
+  background: var(--panel);
+  color: var(--accent);
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.studio .cursorLine {
+  z-index: 4;
+  pointer-events: none;
+}
+.studio .wave {
+  height: 96px;
+  border-radius: 6px;
+  background-color: var(--rail);
+  overflow: hidden;
+}
+.timeline {
+  overflow: auto;
+  width: 100%;
+  flex: none;
+}
+.timeline .film {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0.74;
+}
+.ticks,
+.sequence,
+.captionline {
+  display: flex;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 0;
+  gap: 4px;
+}
+.sequence {
+  justify-content: flex-start;
+  width: 100%;
+  overflow: auto;
+  flex: none;
+}
+.sequence button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  min-width: 65px;
+  flex-grow: 1;
+  font-size: 12px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.timeline .mixrow {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  overflow: hidden;
+  background: var(--rail);
+  margin-top: 4px;
+  border-radius: 6px;
+}
+.mixrow span {
+  position: absolute;
+  background: #d1e5fa;
+  color: #224769;
+  padding: 5px 9px;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 5px;
+}
+.studio .mediaStage video {
+  max-height: calc(100% - 293px);
+  min-height: 70px;
+}
+.studio .mediaStage {
+  gap: 9px;
+}
+.studio .mediaStage .wave svg {
+  pointer-events: none;
+}
+.studio .mediaStage .videoWave {
+  height: 66px;
+}
+.studio .stage .captionline {
+  width: 100%;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+.studio .paper {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  flex: none;
+}
+.paper canvas {
+  max-width: 100%;
+  max-height: calc(min(900px, 93vh) - 280px);
+  display: block;
+  box-shadow: 0 4px 12px #34404f21;
+  touch-action: none;
+  cursor: crosshair;
+}
+.paper .selection {
+  position: absolute;
+  border: 2px dashed #008572;
+  pointer-events: none;
+  background: #00b09812;
+}
+.paper .ruler {
+  position: absolute;
+  height: 10px;
+  top: -14px;
+  width: 100%;
+  background: repeating-linear-gradient(90deg, #8ca09f 0 1px, transparent 1px 5%);
+}
+.paper .ruler.y {
+  width: 10px;
+  height: 100%;
+  top: 0;
+  left: -15px;
+  background: repeating-linear-gradient(0deg, #8ca09f 0 1px, transparent 1px 5%);
+}
+.studio .paper button {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+@media (max-height: 760px) {
+  .studio .mediaStage {
+    gap: 4px;
+    padding: 10px;
+  }
+  .studio .wave {
+    height: 70px;
+  }
+  .studio .mediaStage video {
+    max-height: calc(100% - 235px);
+  }
+}

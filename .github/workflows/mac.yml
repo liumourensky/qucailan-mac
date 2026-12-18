@@ -1,0 +1,124 @@
+name: 取菜篮 macOS 验收
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qucailan-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  ELECTRON_CACHE: ${{ github.workspace }}/vendor/electron
+  ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/vendor/builder
+  QCX_SHOTS: ${{ github.workspace }}/evidence
+  QA_ROOT: ${{ github.workspace }}/out/qa
+  PYTHONUTF8: '1'
+  CI: 'true'
+jobs:
+  primary:
+    name: 01–11 · macOS 15 arm64
+    runs-on: macos-15
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: qcl-arm64-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
+      - name: 01 Static, privacy, licenses and native audit
+        run: bash scripts/round.sh 01
+      - name: 02 NFC and input limits
+        run: bash scripts/round.sh 02
+      - name: 03 SQLite transactions and compensation
+        run: bash scripts/round.sh 03
+      - name: 04 STORE, ZIP64 and independent CRC
+        run: bash scripts/round.sh 04
+      - name: 05 Offline inference and codecs
+        run: bash scripts/round.sh 05
+      - name: 06 Four editors and originals
+        run: bash scripts/round.sh 06
+      - name: 07 Loopback, Keychain and MCP
+        run: bash scripts/round.sh 07
+      - name: 08 Signed app and mounted image
+        run: bash scripts/round.sh 08
+      - name: 09 Real GUI, themes and geometry
+        run: bash scripts/round.sh 09
+      - name: 10 Receiver interruption
+        run: bash scripts/round.sh 10
+      - name: 11 SIGKILL and graceful exit
+        run: bash scripts/round.sh 11
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-arm64
+          path: evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-arm64
+          path: release/
+          compression-level: 0
+          if-no-files-found: error
+  cross:
+    needs: primary
+    name: 12 · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: qcl-${{ matrix.arch }}-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
+      - uses: actions/download-artifact@v4
+        if: matrix.arch == 'arm64'
+        with:
+          name: packages-arm64
+          path: release
+      - name: 12 Architecture, source archive, clean offline rebuild
+        run: |
+          test "$(node -p process.arch)" = "${{ matrix.arch }}"
+          bash scripts/round.sh 12
+      - name: 12 Mounted regression
+        run: bash scripts/round.sh cross
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.os }}
+          path: evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'x64'
+        with:
+          name: packages-x64
+          path: release/
+          compression-level: 0
+          if-no-files-found: error
