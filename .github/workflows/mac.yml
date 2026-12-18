@@ -36,7 +36,8 @@ jobs:
         id: modelcache
         with:
           path: vendor
-          key: qcl-arm64-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
+          restore-keys: qcl-arm64-
+          key: qcl-arm64-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'scripts/package.mjs', 'pnpm-lock.yaml') }}
       - name: 01 Static, privacy, licenses and native audit
         run: bash scripts/round.sh 01
       - uses: actions/cache/save@v4
@@ -104,7 +105,8 @@ jobs:
         id: nativecache
         with:
           path: vendor
-          key: qcl-${{ matrix.arch }}-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'pnpm-lock.yaml') }}
+          restore-keys: qcl-${{ matrix.arch }}-
+          key: qcl-${{ matrix.arch }}-${{ hashFiles('docs/ASSET_LOCK.json', 'scripts/models.py', 'scripts/media.sh', 'scripts/package.mjs', 'pnpm-lock.yaml') }}
       - uses: actions/download-artifact@v4
         if: matrix.arch == 'arm64'
         with:

@@ -48,5 +48,10 @@
     "run": 50226635306,
     "level": "P1",
     "fail": "Intel 上 Electron Framework 的主二进制也会触发包签名，按框架目录名识别并延后，确保 app_shim_loader 等内部程序先签署"
+  },
+  {
+    "run": 50229328132,
+    "level": "P1",
+    "fail": "新目录中 dist 的 237 项已相同，但封装器仍访问网络。固定 Electron 包版本和官方 SHA-256，直接从已验证的本地 ZIP 进行二次封装"
   }
 ]

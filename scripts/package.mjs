@@ -19,10 +19,24 @@ fs.mkdirSync('out/app',{recursive:true})
 fs.cpSync('dist','out/app/dist',{recursive:true})
 fs.writeFileSync('out/app/package.json',JSON.stringify({name:'qucailan',productName:'取菜篮',version:'1.0.0-mac',main:'dist/main.cjs',description:'取菜篮 macOS 版',author:'Qucailan'}))
 const version=JSON.parse(fs.readFileSync('package.json')).devDependencies.electron
+const electronFile='electron-v'+version+'-darwin-'+arch+'.zip'
+const sha=JSON.parse(fs.readFileSync('node_modules/electron/checksums.json'))[electronFile]
+if(!/^[a-f0-9]{64}$/.test(sha))throw Error('Missing Electron checksum')
+const electronDist=join('vendor',electronFile)
+fs.mkdirSync('vendor',{recursive:true})
+if(!fs.existsSync(electronDist)){
+  if(process.env.OFFLINE_MODE==='1')throw Error('Electron distribution missing from offline cache')
+  runTool('curl','--proto','=https','--retry','4','-fsSL','https://github.com/electron/electron/releases/download/v'+version+'/'+electronFile,'-o',electronDist+'.tmp')
+  fs.renameSync(electronDist+'.tmp',electronDist)
+}
+const actual=run('shasum',['-a','256',electronDist],{encoding:'utf8'}).split(' ')[0]
+if(actual!==sha)throw Error('Electron distribution checksum mismatch')
+fs.writeFileSync('evidence/electron.sha256',actual+'  '+electronFile+'\n')
 await build({
+ publish:'never',
  targets:Platform.MAC.createTarget('dir',arch==='arm64'?Arch.arm64:Arch.x64),
  config:{
-  appId:'org.qucailan.desktop',productName:'取菜篮',electronVersion:version,asar:true,npmRebuild:false,
+  appId:'org.qucailan.desktop',productName:'取菜篮',electronVersion:version,electronDist,asar:true,npmRebuild:false,
   directories:{app:'out/app',output:'out/packed',buildResources:'build'},
   files:['dist/**/*','package.json'],
   extraResources:[{from:'resources',to:'.',filter:['**/*']}],
