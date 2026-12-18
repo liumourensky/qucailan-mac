@@ -1,6 +1,6 @@
 # 取菜篮 · macOS
 
-桌面端教学素材工作台，版本 1.0.0-mac。通过完整验收和许可复核前仅作开发验证。测试数据由脚本生成。仓库不提供模型、个人资料、私钥或预编译应用。
+桌面端教学素材工作台，版本 1.0.0-mac。[RC1 预发布](https://github.com/liumourensky/qucailan-mac/releases/tag/v1.0.0-mac-rc1) 供隔离试用，采用 ad hoc 签名，尚未通过 Apple 公证。测试材料由脚本生成。模型与预编译应用不进入 Git 历史。
 
 ## 本地开发
 
@@ -32,5 +32,6 @@ DeepSeek 默认关闭。启用前核对服务地址与授权范围。WorkBuddy �
 
 [架构和许可审计](docs/QUCAILAN_MAC_ARCHITECTURE_AND_OSS_AUDIT.md) · [工作流](.github/workflows/mac.yml)
 
-每次推送前用仓库钩子检查所有可达提交。默认分支的工作流在同一台 macOS 15 主机顺序执行第 1 至 11 轮，然后在最新 Apple Silicon 系统及 Intel 主机交叉复验。任何步骤失败均阻断后续验收。未使用 Developer ID，不能将 ad hoc 校验通过视作 Apple 公证。
+每次推送前用仓库钩子检查所有可达提交。默认分支的工作流在同一台 macOS 15 主机顺序执行第 1 至 11 轮，然后在最新 Apple Silicon 系统及 Intel 主机交叉复验。任何步骤失败均阻断后续验收。仅调整文档或发布配置时运行静态检查。完整验收通过后，分发作业按 Apple 凭据配置决定是否签名公证。
 
+[双端真机验收单](docs/MACOS_V1_MANUAL_ACCEPTANCE.md) · [Developer ID 与公证指南](docs/APPLE_NOTARIZATION_GUIDE.md) · [RC1 验收基线](https://github.com/liumourensky/qucailan-mac/actions/runs/50231722265)

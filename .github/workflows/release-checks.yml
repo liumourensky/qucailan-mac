@@ -1,0 +1,38 @@
+name: 取菜篮 · 发布配置检查
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-checks:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public history and release configuration
+        run: |
+          set -euo pipefail
+          node scripts/privacy.mjs
+          bash -n .githooks/pre-push
+          bash -n scripts/macos_sign_and_notarize.sh
+          plutil -lint build/macos/entitlements.plist
+          python3 -m py_compile scripts/assemble.py scripts/macos_sign_plan.py
+          python3 tests/macos_sign_check.py
+          ruby -ryaml -e 'ARGV.each { |path| YAML.parse_file(path) }' .github/workflows/*.yml
+      - name: Exercise the no-credential path without loading secrets
+        run: |
+          set -euo pipefail
+          bash scripts/macos_sign_and_notarize.sh arm64
+          grep -qx 'signed=false' "$GITHUB_OUTPUT"
+          test ! -e notarized

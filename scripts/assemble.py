@@ -53,10 +53,16 @@ for d in (a,b,c):
     assert len(data(d,'shutdown'))==4
     assert all(x['integrity']=='ok' and not x['fk'] for x in data(d,'kitchen')['summary'].values())
     assert not re.search(r'libx26[45]|--enable-(gpl|nonfree)|/opt/homebrew|/usr/local|libpostproc',read(d/'otool.txt')+read(d/'buildconf.txt'),re.I)
+signed = {cpu for cpu in ('arm64','x64') if (root/('notarized-'+cpu)).is_dir()}
+if signed and len(signed) != 2:
+    raise RuntimeError('Refusing a mixed ad-hoc and Developer ID release')
 for cpu in ('arm64','x64'):
+    packages = root/(('notarized-' if signed else 'packages-')+cpu)
+    if signed:
+        subprocess.run(['shasum','-a','256','-c','SHA256SUMS.txt'],cwd=packages,check=True)
     for suffix in ('.dmg','.zip'):
         name=prefix+cpu+suffix
-        put(root/('packages-'+cpu)/name,name)
+        put(packages/name,name)
 src=prefix+'源码.zip'
 put(root/'packages-x64'/src,src)
 with zipfile.ZipFile(out/src) as z:
@@ -113,9 +119,11 @@ f"挂载副本双主题、1020 × 640、弹窗与顶栏几何等 {len(layout)} �
 "覆盖强杀对照完整、缺失、损坏备份，另测取消。四次活动退出均为 0，子进程、端口、暂存、锁与 WAL 归零，代理快照一致。",
 f"复用 arm64 镜像、独立构建 x64，分别挂载冷启动、离线编辑、送菜、中断恢复与退出。Intel 在新目录离线重建，{offline['files']} 项 dist 文件逐字节一致。"
 ]
+signing = ('分发包已通过 Developer ID 签名、Apple 公证与装订。12 轮功能验收基于签名前的 ad hoc 构建。请另做隔离下载真机复验与法务复核。'
+           if signed else '双架构均为 ad hoc 签名，未经 Developer ID 签名与 Apple 公证。')
 report=f"""# 取菜篮 macOS 版 v1.0.0-mac 验收记录
 
-**内部隔离试用 GO，面向公众正式分发 NO-GO。** 双架构均为 ad hoc 签名，未经 Developer ID 签名与 Apple 公证。保留草稿供内部评审。
+**内部隔离试用 GO，面向公众正式分发 NO-GO。** {signing} 仅供内部评审。
 
 [本次工作流]({link}) · [源码提交](https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}) · {sha}
 
@@ -168,4 +176,3 @@ P1 表示关键功能或交付阻断，P2 表示兼容、资源或验证工具�
 write('MACOS_12_ROUNDS_QA_REPORT.md',report)
 write('SHA256SUMS.txt',''.join(digest(f)+'  '+f.name+'\n' for f in sorted(out.iterdir()) if f.is_file()))
 print(read(out/'SHA256SUMS.txt'))
-

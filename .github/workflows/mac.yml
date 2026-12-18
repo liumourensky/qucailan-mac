@@ -2,7 +2,23 @@ name: 取菜篮 macOS 验收
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/MACOS_V1_MANUAL_ACCEPTANCE.md'
+      - 'docs/APPLE_NOTARIZATION_GUIDE.md'
+      - 'README.md'
+      - '.githooks/pre-push'
+      - 'build/macos/entitlements.plist'
+      - 'scripts/macos_sign*'
+      - 'scripts/assemble.py'
+      - 'tests/macos_sign*'
+      - '.github/workflows/mac.yml'
+      - '.github/workflows/release-checks.yml'
   workflow_dispatch:
+    inputs:
+      create_draft:
+        description: 'Create a new draft only after successful notarization on both architectures'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -136,10 +152,51 @@ jobs:
           path: release/
           compression-level: 0
           if-no-files-found: error
-  archive:
-    name: Verify and archive draft
+  distribution:
+    name: Developer ID · ${{ matrix.arch }}
     needs: [primary, cross]
-    if: github.ref == 'refs/heads/main' && github.repository == 'liumourensky/qucailan-mac-ci'
+    if: github.ref == 'refs/heads/main' && github.repository == 'liumourensky/qucailan-mac'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: macos-15
+          - arch: x64
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: release
+      - name: Sign and notarize when all five Apple Secrets are present
+        id: sign
+        env:
+          APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+          APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          APPLE_ASC_PRIVATE_KEY: ${{ secrets.APPLE_ASC_PRIVATE_KEY }}
+        run: bash scripts/macos_sign_and_notarize.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.signed == 'true'
+        with:
+          name: notarized-${{ matrix.arch }}
+          path: notarized/
+          compression-level: 0
+          if-no-files-found: error
+  archive:
+    name: Verify and archive packages
+    needs: [primary, cross, distribution]
+    if: github.ref == 'refs/heads/main' && github.repository == 'liumourensky/qucailan-mac'
     runs-on: macos-15
     permissions:
       contents: write
@@ -176,10 +233,14 @@ jobs:
             final/*源码.zip
           if-no-files-found: error
       - name: Create unpublished prerelease draft
+        if: github.event_name == 'workflow_dispatch' && inputs.create_draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          for cpu in arm64 x64; do
+            test -s "collected/notarized-$cpu/SHA256SUMS.txt" || { echo 'A new draft requires both notarized builds.' >&2; exit 1; }
+          done
           tag=v1.0.0-mac
           gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "取菜篮 v1.0.0-mac · 双架构试用" --notes-file final/MACOS_12_ROUNDS_QA_REPORT.md final/*
           gh release view "$tag" --json url,isDraft,isPrerelease,targetCommitish,assets > receipt.json
