@@ -128,3 +128,69 @@ jobs:
           path: release/
           compression-level: 0
           if-no-files-found: error
+  archive:
+    name: Verify and archive draft
+    needs: [primary, cross]
+    if: github.ref == 'refs/heads/main' && github.repository == 'liumourensky/qucailan-mac-ci'
+    runs-on: macos-15
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: collected
+      - name: Validate evidence and hash all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" > jobs.json
+          python3 scripts/assemble.py
+          (cd final && shasum -a 256 -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-index
+          path: |
+            final/*.txt
+            final/*.md
+            final/*.csv
+            final/*.json
+            final/evidence.zip
+            final/screenshots.zip
+            final/*源码.zip
+          if-no-files-found: error
+      - name: Create unpublished prerelease draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v1.0.0-mac
+          gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "取菜篮 v1.0.0-mac · 双架构试用" --notes-file final/MACOS_12_ROUNDS_QA_REPORT.md final/*
+          gh release view "$tag" --json url,isDraft,isPrerelease,targetCommitish,assets > receipt.json
+          python3 - <<'PY'
+          import json,os,hashlib,pathlib
+          v=json.load(open('receipt.json'))
+          assert v['isDraft'] and v['isPrerelease'] and v['targetCommitish']==os.environ['GITHUB_SHA']
+          print(v['url'])
+          files=list(pathlib.Path('final').iterdir())
+          assert len(files)==len(v['assets'])
+          for f in files:
+              with f.open('rb') as s:
+                  digest='sha256:'+hashlib.file_digest(s,'sha256').hexdigest()
+              a=next(item for item in v['assets'] if item['digest']==digest)
+              assert a['size']==f.stat().st_size
+              print(a['name'],a['size'],digest)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('receipt.json') != ''
+        with:
+          name: draft-receipt
+          path: receipt.json

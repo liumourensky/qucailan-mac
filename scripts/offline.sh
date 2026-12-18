@@ -26,7 +26,7 @@ assert len(a)>10 and a==b, [k for k in a if a[k]!=b.get(k)]
 (old/'evidence/offline.json').write_text(json.dumps({'files':len(a),'sha256':hashlib.sha256(json.dumps(a).encode()).hexdigest()}))
 PY
 bash scripts/media.sh
-pnpm package
+pnpm run package
 bash scripts/dmg.sh
 codesign --verify --deep --strict out/image/取菜篮.app
 
