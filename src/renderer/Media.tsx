@@ -383,7 +383,7 @@ export function MediaDesk({ item, items, stack, apply, job, notify }: Desk) {
                   </label>
                 </div>
                 <button
-                  className="primary"
+                  className="outline"
                   onClick={() =>
                     job('分析停顿', async (job) => {
                       const regions = await task('silence', { job, id: item.id, db: threshold, pause })

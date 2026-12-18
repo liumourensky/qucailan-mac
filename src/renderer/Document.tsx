@@ -483,7 +483,7 @@ export function DocumentDesk(desk: Desk) {
               <button className={mode === 'crop' ? 'picked' : 'outline'} onClick={() => tool('crop')}>
                 框选截题
               </button>
-              <button className="primary" disabled={!crop} onClick={() => snippet(false)}>
+              <button className="outline" disabled={!crop} onClick={() => snippet(false)}>
                 识别文字与公式
               </button>
               <button className="outline" disabled={!crop} onClick={() => snippet(true)}>
@@ -555,7 +555,7 @@ export function DocumentDesk(desk: Desk) {
         {!edit ? (
           <>
             <h3>页面管理 · {pages.length} 页</h3>
-            <button className="primary" disabled={!pages.length} onClick={pageOpen}>
+            <button className="outline" disabled={!pages.length} onClick={pageOpen}>
               截题与遮挡
             </button>
             <div className="choices">

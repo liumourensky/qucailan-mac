@@ -53,6 +53,11 @@ try {
   const shot = async (n) => {
     await wait(550)
     await ui.screenshot({ path: path.join(out, n + '.png'), scale: 'css' })
+    const primaries = await ui.evaluate(() => {
+      const scope = [...document.querySelectorAll('.dialog')].at(-1) || document.querySelector('main')
+      return [...scope.querySelectorAll('button.primary')].filter(b=>b.getClientRects().length).map(b=>b.textContent)
+    })
+    assert.ok(primaries.length <= 1, n+' has multiple primary actions: '+primaries.join(', '))
   }
   await ui.locator('.hero').waitFor()
   await call('settings', { accepted: true })

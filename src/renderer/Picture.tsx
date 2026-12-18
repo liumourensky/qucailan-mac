@@ -532,7 +532,7 @@ export function Picture(desk: Desk) {
           />
         ) : (
           <>
-            <button className="primary" disabled={!size} onClick={() => recognize('auto')}>
+            <button className="outline" disabled={!size} onClick={() => recognize('auto')}>
               <ScanText />
               识别当前画面
             </button>
@@ -576,7 +576,7 @@ export function Picture(desk: Desk) {
             </div>
             {tool === 'warp' && (
               <button
-                className="primary"
+                className="outline"
                 onClick={() => {
                   try {
                     warp(c!, corners)

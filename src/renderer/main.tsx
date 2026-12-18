@@ -435,7 +435,7 @@ function Sidebar() {
         </div>
         <button className="minor" onClick={() => run('new', {})}>
           <Plus />
-          新建标签页 <kbd>Ctrl T</kbd>
+          新建标签页 <kbd>⌘ T</kbd>
         </button>
         <div className="subhead">
           教学书签
@@ -536,7 +536,7 @@ function Address({ hero = false }: { hero?: boolean }) {
           <ArrowRight />
         </button>
       ) : (
-        <kbd>Ctrl L</kbd>
+        <kbd>⌘ L</kbd>
       )}
     </form>
   )
@@ -746,7 +746,7 @@ function RadarPanel() {
       )}
       <div className="dockbottom">
         <button
-          className="primary"
+          className="outline"
           disabled={!selected.length}
           onClick={() => send(selected.map((h) => h.id))}
         >
