@@ -11,7 +11,7 @@ while IFS= read -r -d '' part; do
       *.app|*.xpc) sign --entitlements build/entitlements.mac.inherit.plist "$part";;
       *.framework) sign "$part";;
     esac
-  elif [[ "$part" == */Contents/MacOS/* ]]; then
+  elif [[ "$part" == */Contents/MacOS/* ]] || [[ "$part" == */"${part##*/}.framework"/Versions/*/"${part##*/}" ]]; then
     # Signing a CFBundleExecutable also seals its enclosing bundle.
     # Let the bundle pass sign these only after all nested code is sealed.
     continue
