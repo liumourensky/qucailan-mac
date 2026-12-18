@@ -56,7 +56,7 @@ export async function launchPortable(exe, home) {
       await sleep(80)
     const control = buf.match(/Debugger listening on (ws:\/\/127\.0\.0\.1:\d+\/[a-f0-9-]+)/)?.[1]
     const debug = buf.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[a-f0-9-]+)/)?.[1]
-    if (!control || !debug) throw Error('无法建立测试连接')
+    if (!control || !debug) throw Error('无法建立测试连接，退出状态 ' + proc.exitCode + ' ' + proc.signalCode + ' ' + buf.replace(/ws:\/\/\S+/g,'[debug]').slice(-850))
     const socket = new WebSocket(control)
     await once(socket, 'open')
     const browser = await chromium.connectOverCDP(debug, { timeout: 18000 })

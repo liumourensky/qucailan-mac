@@ -14,8 +14,13 @@ grep -qi 'lesser general public license' evidence/ffmpeg-license.txt
 while IFS= read -r -d '' f; do
   if file -b "$f" | grep -q 'Mach-O'; then
     lipo "$f" -verify_arch "$(uname -m)"
-    otool -L "$f" >> evidence/otool.txt
-    otool -l "$f" | awk '/cmd LC_RPATH/{a=1}a && /path /{print;a=0}' >> evidence/otool.txt
+    # Classic otool interprets a trailing parenthesis as an archive member selector.
+    safe=$(mktemp)
+    cp "$f" "$safe"
+    printf 'file %s\n' "$f" >> evidence/otool.txt
+    otool -L "$safe" >> evidence/otool.txt
+    otool -l "$safe" | awk '/cmd LC_RPATH/{a=1}a && /path /{print;a=0}' >> evidence/otool.txt
+    rm -f "$safe"
   fi
 done < <(find "$dir" -type f -print0)
 test -s evidence/otool.txt

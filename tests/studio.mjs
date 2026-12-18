@@ -782,7 +782,7 @@ try {
   )
   await closing
 } catch (e) {
-  console.log('at', e.stack?.match(/studio\.mjs:\d+:\d+/)?.[0], e.name)
+  console.log('at', e.stack?.match(/studio\.mjs:\d+:\d+/)?.[0], e.name, String(e.message).slice(0,500))
   check('集成执行', false)
   const ui = app
     .context()
